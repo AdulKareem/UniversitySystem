@@ -33,9 +33,7 @@ namespace UniversitySystem.Infra.Repository
 
             try
             {
-                return dbContext.Connection
-                    .QueryFirstOrDefault<User>("USER_PACKAGE.GetUserForLogin", p,
-                                               commandType: CommandType.StoredProcedure);
+                return dbContext.Connection.QueryFirstOrDefault<User>("USER_PACKAGE.GetUserForLogin", p,commandType: CommandType.StoredProcedure);
             }
             catch (OracleException ex) when (ex.Number == 20002)
             {

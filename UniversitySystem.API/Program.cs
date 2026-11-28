@@ -33,7 +33,8 @@ builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
-        policy.SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
+        policy.SetIsOriginAllowed(origin =>
+                Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.Host == "localhost")
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -53,6 +54,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+app.UseCors("AllowAngular");
+app.UseStaticFiles();
 
 app.MapControllers();
 
