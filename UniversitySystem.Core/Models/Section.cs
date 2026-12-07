@@ -15,9 +15,9 @@ public partial class Section
 
     public decimal Instructorid { get; set; }
 
-    public virtual Course Course { get; set; } = null!;
+    public virtual Course? Course { get; set; } = null!;
 
-    public virtual Instructor Instructor { get; set; } = null!;
+    public virtual Instructor? Instructor { get; set; } = null!;
 
     public virtual ICollection<Registration> Registrations { get; set; } = new List<Registration>();
 

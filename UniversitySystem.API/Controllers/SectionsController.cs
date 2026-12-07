@@ -77,7 +77,7 @@ namespace UniversitySystem.API.Controllers
 
             sectionService.UpdateSection(section);
 
-            return Ok("Section updated successfully.");
+            return Ok(new { message = "Section updated successfully" });
         }
 
         // DELETE: api/Sections/5

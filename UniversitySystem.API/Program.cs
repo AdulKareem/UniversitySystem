@@ -17,7 +17,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IDbContext, DbContext>();
-builder.Services.AddScoped<ILoginRepository, LoginRepository>();
+
 builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -33,8 +33,6 @@ builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 builder.Services.AddScoped<ISectionSchedulesRepository, SectionSchedulesRepository>();
 builder.Services.AddScoped<ISectionService, SectionService>();
-builder.Services.AddScoped<ILoginRepository, LoginRepository>();
-builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddAuthentication(options =>
 {
@@ -58,7 +56,8 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
-        policy.SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
+        policy.SetIsOriginAllowed(origin =>
+                Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.Host == "localhost")
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -79,6 +78,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication(); 
 app.UseAuthorization();
+app.UseCors("AllowAngular");
+app.UseStaticFiles();
 
 app.MapControllers();
 
