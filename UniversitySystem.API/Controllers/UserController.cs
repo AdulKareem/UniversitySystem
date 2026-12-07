@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using UniversitySystem.Core.DTO;
-using UniversitySystem.Core.Repository;
 using UniversitySystem.Core.Service;
-using UniversitySystem.Infra.Service;
 
 namespace UniversitySystem.API.Controllers
 {
@@ -11,18 +12,18 @@ namespace UniversitySystem.API.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-
         private readonly IUserService userServic;
-        public UserController(IUserService _userServic)
+        private readonly IConfiguration configuration;
+
+        public UserController(IUserService _userServic, IConfiguration _configuration)
         {
             userServic = _userServic;
+            configuration = _configuration;
         }
-
 
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginDto model)
         {
-            // 1. التحقق من صحة المدخلات الأساسية
             if (model == null || string.IsNullOrWhiteSpace(model.UsernameOrEmail) || string.IsNullOrWhiteSpace(model.Password))
             {
                 return BadRequest(new { message = "Username and password are required." });
@@ -30,38 +31,51 @@ namespace UniversitySystem.API.Controllers
 
             try
             {
-                // 2. استدعاء طبقة الخدمة لتنفيذ عملية التحقق وتوليد التوكن
-                var token = userServic.AuthenticateAdmin(model.UsernameOrEmail, model.Password);
+                // 1. التحقق من المستخدم وكلمة المرور والصلاحية
+                var user = userServic.AuthenticateAdmin(model.UsernameOrEmail, model.Password);
 
-                // 3. إرجاع التوكن بنجاح للفرونت إند (Angular)
+                // 2. إنشاء التوكن
+                var key = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
+
+                var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier, user.Userid.ToString()!),
+                    new Claim(ClaimTypes.Name, user.Username!),
+                    new Claim(ClaimTypes.Role, user.Rolename!)
+                };
+
+                var jwt = new JwtSecurityToken(
+                    issuer: "UniversitySystemAPI",
+                    audience: "UniversitySystemUsers",
+                    claims: claims,
+                    expires: DateTime.UtcNow.AddHours(24),
+                    signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+
+                // 3. الرد بالشكل الذي ينتظره Angular، بدون Passwordhash
                 return Ok(new
                 {
-                    success = true,
-                    message = "You have been logged in successfully",
-                    token = token
+                    token = new JwtSecurityTokenHandler().WriteToken(jwt),
+                    user = new
+                    {
+                        userid = user.Userid,
+                        fullname = user.Fullname,
+                        username = user.Username,
+                        email = user.Email,
+                        roleid = user.Roleid,
+                        rolename = user.Rolename
+                    }
                 });
             }
             catch (UnauthorizedAccessException ex)
             {
-                // التعامل مع أخطاء فشل المصادقة أو الصلاحيات
-                return Unauthorized(new
-                {
-                    success = false,
-                    message = ex.Message
-                });
+                return Unauthorized(new { message = ex.Message });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                // التعامل مع أي أخطاء غير متوقعة في الخادم
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "An internal server error occurred.",
-                    error = ex.Message
-                });
+                // لا نرسل تفاصيل الخطأ الداخلي للمتصفح
+                return StatusCode(500, new { message = "An internal server error occurred." });
             }
         }
-
-
     }
 }

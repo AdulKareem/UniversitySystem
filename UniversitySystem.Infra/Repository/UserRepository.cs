@@ -30,7 +30,19 @@ namespace UniversitySystem.Infra.Repository
                   dbType: OracleMappingType.Varchar2, direction: ParameterDirection.Input);
             p.Add("p_Result", dbType: OracleMappingType.RefCursor,
                   direction: ParameterDirection.Output);
+            var check = dbContext.Connection.QuerySingle<string>(
+    @"SELECT USER
+             || ' | DB=' || SYS_CONTEXT('USERENV', 'DB_NAME')
+             || ' | CON=' || SYS_CONTEXT('USERENV', 'CON_NAME')
+             || ' | HOST=' || SYS_CONTEXT('USERENV', 'SERVER_HOST')
+             || ' | MATCHES=' ||
+             (SELECT COUNT(*) FROM USERS
+              WHERE LOWER(USERNAME) = LOWER(TRIM(:v))
+                 OR LOWER(EMAIL) = LOWER(TRIM(:v)))
+      FROM DUAL",
+    new { v = usernameOrEmail });
 
+            System.Diagnostics.Debug.WriteLine($"INPUT=[{usernameOrEmail}] | {check}");
             try
             {
                 return dbContext.Connection.QueryFirstOrDefault<User>("USER_PACKAGE.GetUserForLogin", p,commandType: CommandType.StoredProcedure);
@@ -41,33 +53,6 @@ namespace UniversitySystem.Infra.Repository
                 return null;
             }
         }
-
-        //public User? GetUserForLogin(string usernameOrEmail)
-        //{
-        //    var p = new OracleDynamicParameters();
-        //    p.Add("p_UsernameOrEmail", value: usernameOrEmail,
-        //          dbType: OracleMappingType.Varchar2, direction: ParameterDirection.Input);
-        //    p.Add("p_Result", dbType: OracleMappingType.RefCursor,
-        //          direction: ParameterDirection.Output);
-
-        //    try
-        //    {
-        //        return dbContext.Connection
-        //            .QueryFirstOrDefault<User>("USER_PACKAGE.GetUserForLogin", p,
-        //                                       commandType: CommandType.StoredProcedure);
-        //    }
-        //    catch (OracleException ex) when (ex.Number == 20002 || ex.Number == 20001)
-        //    {
-        //        // إذا لم يتم العثور على الأدمن أو خطأ في المدخلات نرجع Null
-        //        return null;
-        //    }
-        //}
-
-
-
-
-
-
     }
 }
 

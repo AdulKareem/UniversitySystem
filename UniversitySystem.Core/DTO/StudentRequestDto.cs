@@ -5,10 +5,6 @@ namespace UniversitySystem.Core.DTO
     // مستخدم لتسجيل الطالب وتعديله
     public class StudentRequestDto
     {
-        [Required(ErrorMessage = "University ID is required.")]
-        [StringLength(20)]
-        public string UniversityId { get; set; } = string.Empty;
-
         [Required(ErrorMessage = "Student name is required.")]
         [StringLength(100)]
         public string FullName { get; set; } = string.Empty;
@@ -18,7 +14,6 @@ namespace UniversitySystem.Core.DTO
         [StringLength(100)]
         public string Email { get; set; } = string.Empty;
 
-        // التخصص (Major)
         [Range(1, int.MaxValue, ErrorMessage = "Major (department) is required.")]
         public int DepartmentId { get; set; }
     }

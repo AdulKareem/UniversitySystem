@@ -53,7 +53,6 @@ namespace UniversitySystem.Infra.Repository
         public int CreateStudent(StudentRequestDto dto)
         {
             var p = new OracleDynamicParameters();
-            p.Add("p_UniversityID", dto.UniversityId, OracleMappingType.Varchar2, ParameterDirection.Input);
             p.Add("p_FullName", dto.FullName, OracleMappingType.Varchar2, ParameterDirection.Input);
             p.Add("p_Email", dto.Email, OracleMappingType.Varchar2, ParameterDirection.Input);
             p.Add("p_DepartmentID", dto.DepartmentId, OracleMappingType.Int32, ParameterDirection.Input);
@@ -67,7 +66,6 @@ namespace UniversitySystem.Infra.Repository
         {
             var p = new OracleDynamicParameters();
             p.Add("p_StudentID", studentId, OracleMappingType.Int32, ParameterDirection.Input);
-            p.Add("p_UniversityID", dto.UniversityId, OracleMappingType.Varchar2, ParameterDirection.Input);
             p.Add("p_FullName", dto.FullName, OracleMappingType.Varchar2, ParameterDirection.Input);
             p.Add("p_Email", dto.Email, OracleMappingType.Varchar2, ParameterDirection.Input);
             p.Add("p_DepartmentID", dto.DepartmentId, OracleMappingType.Int32, ParameterDirection.Input);

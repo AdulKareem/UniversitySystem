@@ -10,7 +10,7 @@ using UniversitySystem.Infra.Repository;
 using System.Security.Cryptography;
 namespace UniversitySystem.Infra.Service
 {
-   
+
 public class UserService : IUserService
     {
         private readonly IUserRepository userRepository;

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using UniversitySystem.Core.DTO;
 using UniversitySystem.Core.Models;
 using UniversitySystem.Core.Service;
 
@@ -50,17 +51,16 @@ namespace UniversitySystem.API.Controllers
             var result = registrationService.GetStudentSchedules(studentId);
             return Ok(result);
         }
-
         // POST: api/Registrations
         [HttpPost]
-        public IActionResult RegisterStudent([FromBody] Registration registration)
+        public IActionResult RegisterStudent([FromBody] RegisterRequestDto request)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
             var registrationId = registrationService.RegisterStudent(
-                registration.Studentid,
-                registration.Sectionid);
+                request.Studentid,
+                request.Sectionid);
 
             return CreatedAtAction(
                 nameof(GetRegistrationById),
@@ -75,7 +75,7 @@ namespace UniversitySystem.API.Controllers
         {
             registrationService.CancelRegistration(registrationId);
 
-            return Ok("Registration cancelled successfully.");
+            return Ok(new { message = "Registration cancelled successfully." });
         }
 
         // PUT: api/Registrations/5/change-section/2
@@ -86,7 +86,7 @@ namespace UniversitySystem.API.Controllers
         {
             registrationService.ChangeSection(registrationId, newSectionId);
 
-            return Ok("Section changed successfully.");
+           return Ok(new { message = "Section changed successfully." });
         }
     }
 }
